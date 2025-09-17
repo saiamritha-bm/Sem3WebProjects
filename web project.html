@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-color: #f0f4f8; /* Light gray */
+      --card-bg: #ffffff;
+      --text-color: #334e68; /* Dark slate blue */
+      --link-color: #4c7cff; /* Bright blue */
+      --accent-color: #5aa49a; /* Sage green */
+      --border-color: #d1d9e6;
+      --shadow-light: rgba(255, 255, 255, 0.7);
+      --shadow-dark: rgba(181, 189, 200, 0.5);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background-color: var(--bg-color);
+      border-radius: 20px;
+    }
+
+    .main-title {
+      text-align: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* --- NEW FRONT PAGE STYLES --- */
+    .hero-card {
+        background-color: var(--card-bg);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 10px 10px 20px var(--shadow-dark), -10px -10px 20px var(--shadow-light);
+        text-align: center;
+    }
+
+    .hero-card h2 {
+        font-size: 2.5rem;
+        margin: 0 0 0.5rem;
+        color: var(--accent-color);
+    }
+
+    .hero-card p {
+        font-size: 1.1rem;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    .dashboard-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.2rem;
+    }
+
+    .dashboard-item {
+        background-color: var(--card-bg);
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 8px 8px 15px var(--shadow-dark), -8px -8px 15px var(--shadow-light);
+        text-align: center;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .dashboard-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 12px 12px 20px var(--shadow-dark), -12px -12px 20px var(--shadow-light);
+    }
+
+    .dashboard-item h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin: 0;
+    }
+    /* --- END OF NEW STYLES --- */
+
+    .content-area {
+      background-color: var(--card-bg);
+      border-radius: 15px;
+      padding: 2rem;
+      box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+      display: none;
+      min-height: 350px;
+    }
+
+    .content-area.active {
+      display: block;
+    }
+
+    .content-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    
+    .back-button {
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+      transition: transform 0.2s ease-in-out;
+      margin-top: 2rem;
+      display: block;
+      width: 150px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .back-button:active {
+      transform: scale(0.95);
+      box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    
+    label {
+      font-weight: 500;
+      color: var(--text-color);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 10px;
+      background-color: var(--bg-color);
+      box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+      color: var(--text-color);
+      font-size: 1rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        outline: none;
+        box-shadow: inset 1px 1px 2px var(--shadow-dark), inset -1px -1px 2px var(--shadow-light);
+    }
+    
+    input[type="submit"] {
+      background-color: var(--link-color);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+      transition: all 0.2s ease-in-out;
+    }
+    
+    input[type="submit"]:hover {
+        background-color: #3b6ae1;
+    }
+
+    input[type="submit"]:active {
+      transform: scale(0.98);
+      box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+    }
+
+    .result-box {
+      background-color: var(--bg-color);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      text-align: center;
+      font-weight: 600;
+      color: var(--text-color);
+      box-shadow: inset 3px 3px 7px var(--shadow-dark), inset -3px -3px 7px var(--shadow-light);
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 2rem;
+    }
+
+    th, td {
+        padding: 0.9rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+        font-weight: 600;
+        background-color: #e4ebf5;
+    }
+
+    .profile-details p {
+        margin: 0.5rem 0;
+        text-align: center;
+    }
+    
+    .small-text {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    @media (max-width: 768px) {
+        body { padding: 1rem; }
+        .main-title { font-size: 1.8rem; }
+        .dashboard-list { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div id="home-page">
+      <h1 class="main-title">Student Dashboard</h1>
+      
+      <div class="hero-card">
+        <h2>Welcome, Sai Amritha</h2>
+        <p>Explore your university resources below.</p>
+      </div>
+
+      <ul class="dashboard-list">
+        <li class="dashboard-item" data-section="timetable">
+          <h3>Timetable</h3>
+        </li>
+        <li class="dashboard-item" data-section="profile">
+          <h3>Profile Page</h3>
+        </li>
+        <li class="dashboard-item" data-section="reservation">
+          <h3>Reservation</h3>
+        </li>
+        <li class="dashboard-item" data-section="application">
+          <h3>Application Form</h3>
+        </li>
+        <li class="dashboard-item" data-section="leapy">
+          <h3>Leap Year Check</h3>
+        </li>
+        <li class="dashboard-item" data-section="temp">
+          <h3>Temp Convert</h3>
+        </li>
+        <li class="dashboard-item" data-section="discount">
+          <h3>Discount Calculator</h3>
+        </li>
+      </ul>
+      </div>
+    
+    <div id="timetable-section" class="content-area">
+      <h2 class="content-title">University Timetable</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>10-11 AM</th>
+            <th>11-12 PM</th>
+            <th>12-1 PM</th>
+            <th>2-3 PM</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Monday</td><td>French</td><td>-</td><td>DBMS</td><td>English</td></tr>
+          <tr><td>Tuesday</td><td>French</td><td>-</td><td>English</td><td>AI</td></tr>
+          <tr><td>Wednesday</td><td>French</td><td>DBMS Lab</td><td>English</td><td>COA</td></tr>
+          <tr><td>Thursday</td><td>Web</td><td>COA Lab</td><td>-</td><td>Web</td></tr>
+        </tbody>
+      </table>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+    <div id="profile-section" class="content-area">
+      <h2 class="content-title">Student Profile</h2>
+      <div class="profile-details">
+        <p><strong>Name:</strong>Sai Amritha BM</p>
+        <p><strong>Age:</strong> 19</p>
+        <p><strong>Email:</strong> saiamri@gmail.com</p>
+        <p><strong>Hobbies:</strong> photography and cooking</p>
+      </div>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+    <div id="reservation-section" class="content-area">
+      <h2 class="content-title">Restaurant Reservation</h2>
+      <form id="reservation-form">
+        <label>Name<input type="text" name="name" required /></label>
+        <label>Date<input type="date" name="date" required /></label>
+        <label>Time<input type="time" name="time" required /></label>
+        <label>People<input type="number" name="people" required min="1" max="20" /></label>
+        <input type="submit" value="Reserve Table" />
+      </form>
+      <div id="reservation-success" class="result-box" style="display: none;"></div>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+    <div id="application-section" class="content-area">
+      <h2 class="content-title">Student Application Form</h2>
+      <form id="student-form">
+        <label>Full Name<input type="text" name="studentname" required /></label>
+        <label>Email<input type="email" name="studentemail" required /></label>
+        <label>Course
+          <select name="course" required>
+            <option value="">--Select Course--</option>
+            <option>Bachelor of Science</option>
+            <option>Bachelor of Arts</option>
+            <option>Bachelor of Computer</option>
+          </select>
+        </label>
+        <label>Reason
+          <textarea name="reason" rows="3" required></textarea>
+        </label>
+        <input type="submit" value="Submit Application" />
+      </form>
+      <div id="student-success" class="result-box" style="display: none;"></div>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+    <div id="leapy-section" class="content-area">
+      <h2 class="content-title">Leap Year Checker</h2>
+      <form id="leap-form">
+        <label>Enter a year<input type="number" id="leap-year-input" required min="1" max="9999" placeholder="e.g. 2024" /></label>
+        <input type="submit" value="Check Year" />
+      </form>
+      <div id="leap-result" class="result-box" style="display: none;"></div>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+    <div id="temp-section" class="content-area">
+      <h2 class="content-title">Celsius to Fahrenheit</h2>
+      <form id="celsius-form">
+        <label>Enter Celsius<input type="number" id="celsius-input" required placeholder="e.g. 25" /></label>
+        <input type="submit" value="Convert" />
+      </form>
+      <div id="celsius-result" class="result-box" style="display: none;"></div>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+    <div id="discount-section" class="content-area">
+      <h2 class="content-title">Discount Calculator</h2>
+      <form id="discount-form">
+        <label>Bill Amount<input id="bill-input" type="number" min="0" step="0.01" required /></label>
+        <label>Discount Percentage<input id="discount-percent-input" type="number" min="0" max="100" step="0.1" required /></label>
+        <input type="submit" value="Calculate" />
+      </form>
+      <div id="discount-result" class="result-box" style="display: none;"></div>
+      <button class="back-button">Back to Home</button>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const homePage = document.getElementById("home-page");
+      const contentSections = document.querySelectorAll(".content-area");
+      const dashboardItems = document.querySelectorAll(".dashboard-item"); // Changed selector
+      const backButtons = document.querySelectorAll(".back-button");
+
+      function showSection(sectionId) {
+        homePage.style.display = "none";
+        contentSections.forEach(section => {
+          section.classList.remove("active");
+        });
+        document.getElementById(sectionId).classList.add("active");
+      }
+
+      function showHome() {
+        homePage.style.display = "block";
+        contentSections.forEach(section => {
+          section.classList.remove("active");
+        });
+      }
+
+      dashboardItems.forEach(item => {
+        item.addEventListener("click", () => {
+          const sectionId = item.dataset.section + "-section";
+          showSection(sectionId);
+        });
+      });
+
+      backButtons.forEach(button => {
+        button.addEventListener("click", showHome);
+      });
+
+      // Form Submissions
+      document.getElementById("reservation-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("reservation-success").textContent = "Reservation submitted successfully! ✔️";
+        document.getElementById("reservation-success").style.display = "block";
+        e.target.reset();
+      });
+
+      document.getElementById("student-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("student-success").textContent = "Application submitted! We'll be in touch. 👍";
+        document.getElementById("student-success").style.display = "block";
+        e.target.reset();
+      });
+
+      document.getElementById("leap-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const year = parseInt(document.getElementById("leap-year-input").value);
+        let msg = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0) ? `${year} is a Leap Year! 🥳` : `${year} is NOT a Leap Year. 😔`;
+        document.getElementById("leap-result").textContent = msg;
+        document.getElementById("leap-result").style.display = "block";
+      });
+
+      document.getElementById("celsius-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const celsius = parseFloat(document.getElementById("celsius-input").value);
+        const fahrenheit = (celsius * 9 / 5) + 32;
+        document.getElementById("celsius-result").textContent = `${celsius}°C is ${fahrenheit.toFixed(1)}°F. 🔥`;
+        document.getElementById("celsius-result").style.display = "block";
+      });
+
+      document.getElementById("discount-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const bill = parseFloat(document.getElementById("bill-input").value);
+        const discountPercent = parseFloat(document.getElementById("discount-percent-input").value);
+        const resultDiv = document.getElementById("discount-result");
+        if (bill >= 0 && discountPercent >= 0 && discountPercent <= 100) {
+          const discountAmount = (bill * discountPercent) / 100;
+          const finalPrice = bill - discountAmount;
+          resultDiv.textContent = `Bill: $${bill.toFixed(2)}, Discount: ${discountPercent}%, Final Price: $${finalPrice.toFixed(2)}. 💰`;
+          resultDiv.style.color = "green";
+        } else {
+          resultDiv.textContent = "Please enter valid numbers. ❌";
+          resultDiv.style.color = "#d64545";
+        }
+        resultDiv.style.display = "block";
+      });
+
+    });
+  </script>
+</body>
+</html>
